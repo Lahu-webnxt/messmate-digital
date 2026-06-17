@@ -15,14 +15,32 @@ function BackupPage() {
     const { data, error } = await supabase.from("members").select("*");
     if (error) return toast.error(error.message);
     const rows: (string | number)[][] = [["Name", "Mobile", "Room", "Plan", "Join Date"]];
-    (data ?? []).forEach((m) => rows.push([m.name, m.mobile, m.room_number, m.meal_plan, m.join_date]));
+    (data ?? []).forEach((m) =>
+      rows.push([m.name, m.mobile, m.room_number, m.meal_plan, m.join_date]),
+    );
     downloadCSV(`messmate-members-${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
   const exportAttendance = async () => {
-    const { data, error } = await supabase.from("attendance").select("date, breakfast_status, lunch_status, dinner_status, remarks, members(name, room_number)");
+    const { data, error } = await supabase
+      .from("attendance")
+      .select(
+        "date, breakfast_status, lunch_status, dinner_status, remarks, members(name, room_number)",
+      );
     if (error) return toast.error(error.message);
-    const rows: (string | number)[][] = [["Date", "Member", "Room", "Breakfast", "Lunch", "Dinner", "Remarks"]];
-    (data ?? []).forEach((r: any) => rows.push([r.date, r.members?.name, r.members?.room_number, r.breakfast_status, r.lunch_status, r.dinner_status, r.remarks ?? ""]));
+    const rows: (string | number)[][] = [
+      ["Date", "Member", "Room", "Breakfast", "Lunch", "Dinner", "Remarks"],
+    ];
+    (data ?? []).forEach((r: any) =>
+      rows.push([
+        r.date,
+        r.members?.name,
+        r.members?.room_number,
+        r.breakfast_status,
+        r.lunch_status,
+        r.dinner_status,
+        r.remarks ?? "",
+      ]),
+    );
     downloadCSV(`messmate-attendance-${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
   return (
@@ -36,13 +54,17 @@ function BackupPage() {
           <Database className="h-6 w-6 text-primary" />
           <h2 className="mt-3 font-semibold">Members CSV</h2>
           <p className="text-sm text-muted-foreground">Export the full members list.</p>
-          <Button className="mt-4 gap-2" onClick={exportMembers}><FileDown className="h-4 w-4" /> Download</Button>
+          <Button className="mt-4 gap-2" onClick={exportMembers}>
+            <FileDown className="h-4 w-4" /> Download
+          </Button>
         </div>
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
           <Database className="h-6 w-6 text-primary" />
           <h2 className="mt-3 font-semibold">Attendance CSV</h2>
           <p className="text-sm text-muted-foreground">Export all attendance records.</p>
-          <Button className="mt-4 gap-2" onClick={exportAttendance}><FileDown className="h-4 w-4" /> Download</Button>
+          <Button className="mt-4 gap-2" onClick={exportAttendance}>
+            <FileDown className="h-4 w-4" /> Download
+          </Button>
         </div>
       </div>
     </div>

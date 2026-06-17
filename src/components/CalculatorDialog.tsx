@@ -1,10 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Trash2, History, Delete, CornerDownLeft } from "lucide-react";
@@ -66,30 +61,33 @@ export function CalculatorDialog({ open, onOpenChange }: CalculatorDialogProps) 
     }
   }, [expression]);
 
-  const handleKeyPress = useCallback((e: KeyboardEvent) => {
-    if (!open) return;
-    
-    // Ignore input if user is focusing an input fields elsewhere, but calculator dialog is a modal.
-    const key = e.key;
+  const handleKeyPress = useCallback(
+    (e: KeyboardEvent) => {
+      if (!open) return;
 
-    if (key >= "0" && key <= "9") {
-      appendValue(key);
-    } else if (["+", "-", "*", "/", ".", "(", ")"].includes(key)) {
-      e.preventDefault();
-      appendValue(key);
-    } else if (key === "Enter" || key === "=") {
-      e.preventDefault();
-      calculateResult();
-    } else if (key === "Backspace") {
-      e.preventDefault();
-      handleBackspace();
-    } else if (key === "Escape") {
-      // Clear or close handled natively by shadcn
-    } else if (key.toLowerCase() === "c") {
-      e.preventDefault();
-      clearAll();
-    }
-  }, [open, appendValue, calculateResult, handleBackspace, clearAll]);
+      // Ignore input if user is focusing an input fields elsewhere, but calculator dialog is a modal.
+      const key = e.key;
+
+      if (key >= "0" && key <= "9") {
+        appendValue(key);
+      } else if (["+", "-", "*", "/", ".", "(", ")"].includes(key)) {
+        e.preventDefault();
+        appendValue(key);
+      } else if (key === "Enter" || key === "=") {
+        e.preventDefault();
+        calculateResult();
+      } else if (key === "Backspace") {
+        e.preventDefault();
+        handleBackspace();
+      } else if (key === "Escape") {
+        // Clear or close handled natively by shadcn
+      } else if (key.toLowerCase() === "c") {
+        e.preventDefault();
+        clearAll();
+      }
+    },
+    [open, appendValue, calculateResult, handleBackspace, clearAll],
+  );
 
   useEffect(() => {
     window.addEventListener("keydown", handleKeyPress);
@@ -107,34 +105,120 @@ export function CalculatorDialog({ open, onOpenChange }: CalculatorDialogProps) 
 
   const keypad = [
     [
-      { label: "C", action: clearAll, className: "text-amber-500 hover:text-amber-600 bg-amber-500/10 hover:bg-amber-500/20 font-bold" },
-      { label: "(", action: () => appendValue("("), className: "bg-muted hover:bg-muted/80 text-foreground" },
-      { label: ")", action: () => appendValue(")"), className: "bg-muted hover:bg-muted/80 text-foreground" },
-      { label: "÷", action: () => appendValue("/"), className: "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg" },
+      {
+        label: "C",
+        action: clearAll,
+        className:
+          "text-amber-500 hover:text-amber-600 bg-amber-500/10 hover:bg-amber-500/20 font-bold",
+      },
+      {
+        label: "(",
+        action: () => appendValue("("),
+        className: "bg-muted hover:bg-muted/80 text-foreground",
+      },
+      {
+        label: ")",
+        action: () => appendValue(")"),
+        className: "bg-muted hover:bg-muted/80 text-foreground",
+      },
+      {
+        label: "÷",
+        action: () => appendValue("/"),
+        className:
+          "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg",
+      },
     ],
     [
-      { label: "7", action: () => appendValue("7"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "8", action: () => appendValue("8"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "9", action: () => appendValue("9"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "×", action: () => appendValue("*"), className: "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg" },
+      {
+        label: "7",
+        action: () => appendValue("7"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "8",
+        action: () => appendValue("8"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "9",
+        action: () => appendValue("9"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "×",
+        action: () => appendValue("*"),
+        className:
+          "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg",
+      },
     ],
     [
-      { label: "4", action: () => appendValue("4"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "5", action: () => appendValue("5"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "6", action: () => appendValue("6"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "−", action: () => appendValue("-"), className: "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg" },
+      {
+        label: "4",
+        action: () => appendValue("4"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "5",
+        action: () => appendValue("5"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "6",
+        action: () => appendValue("6"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "−",
+        action: () => appendValue("-"),
+        className:
+          "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg",
+      },
     ],
     [
-      { label: "1", action: () => appendValue("1"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "2", action: () => appendValue("2"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "3", action: () => appendValue("3"), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "+", action: () => appendValue("+"), className: "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg" },
+      {
+        label: "1",
+        action: () => appendValue("1"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "2",
+        action: () => appendValue("2"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "3",
+        action: () => appendValue("3"),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "+",
+        action: () => appendValue("+"),
+        className:
+          "text-primary hover:text-primary bg-primary/10 hover:bg-primary/20 font-bold text-lg",
+      },
     ],
     [
-      { label: "0", action: () => appendValue("0"), className: "bg-background hover:bg-muted text-foreground col-span-1" },
-      { label: ".", action: () => appendValue("."), className: "bg-background hover:bg-muted text-foreground" },
-      { label: "⌫", action: handleBackspace, className: "bg-background hover:bg-muted text-foreground text-base font-semibold flex items-center justify-center" },
-      { label: "=", action: calculateResult, className: "bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-lg" },
+      {
+        label: "0",
+        action: () => appendValue("0"),
+        className: "bg-background hover:bg-muted text-foreground col-span-1",
+      },
+      {
+        label: ".",
+        action: () => appendValue("."),
+        className: "bg-background hover:bg-muted text-foreground",
+      },
+      {
+        label: "⌫",
+        action: handleBackspace,
+        className:
+          "bg-background hover:bg-muted text-foreground text-base font-semibold flex items-center justify-center",
+      },
+      {
+        label: "=",
+        action: calculateResult,
+        className: "bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-lg",
+      },
     ],
   ];
 
@@ -183,7 +267,7 @@ export function CalculatorDialog({ open, onOpenChange }: CalculatorDialogProps) 
                   >
                     {btn.label}
                   </Button>
-                ))
+                )),
               )}
             </div>
           </div>
@@ -192,7 +276,9 @@ export function CalculatorDialog({ open, onOpenChange }: CalculatorDialogProps) 
           {showHistory && (
             <div className="w-48 border-l border-border bg-muted/20 flex flex-col animate-in slide-in-from-right duration-200">
               <div className="p-3 border-b border-border flex items-center justify-between">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">History</span>
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  History
+                </span>
                 {history.length > 0 && (
                   <Button
                     variant="ghost"

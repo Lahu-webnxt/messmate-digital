@@ -28,10 +28,14 @@ export function formatDateISO(d: Date) {
 
 export function downloadCSV(filename: string, rows: (string | number)[][]) {
   const csv = rows
-    .map((r) => r.map((cell) => {
-      const s = String(cell ?? "");
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    }).join(","))
+    .map((r) =>
+      r
+        .map((cell) => {
+          const s = String(cell ?? "");
+          return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        })
+        .join(","),
+    )
     .join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);

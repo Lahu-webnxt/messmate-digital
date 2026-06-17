@@ -11,12 +11,23 @@ export const Route = createFileRoute("/reports")({
 });
 
 function ReportsPage() {
-  const { data: rows = [] } = useQuery({
+  type AttendanceRow = {
+    date: string;
+    breakfast_status: string;
+    lunch_status: string;
+    dinner_status: string;
+    remarks: string | null;
+    members: { name: string; room_number: string; meal_plan: string } | null;
+  };
+
+  const { data: rows = [] } = useQuery<AttendanceRow[]>({
     queryKey: ["report", "all"],
     queryFn: async () => {
       const { data } = await supabase
         .from("attendance")
-        .select("date, breakfast_status, lunch_status, dinner_status, remarks, members(name, room_number, meal_plan)")
+        .select(
+          "date, breakfast_status, lunch_status, dinner_status, remarks, members(name, room_number, meal_plan)",
+        )
         .order("date", { ascending: false })
         .limit(200);
       return data ?? [];
@@ -24,8 +35,10 @@ function ReportsPage() {
   });
 
   const exportAll = () => {
-    const csv: (string | number)[][] = [["Date", "Member", "Room", "Plan", "Breakfast", "Lunch", "Dinner", "Remarks"]];
-    rows.forEach((r: any) => {
+    const csv: (string | number)[][] = [
+      ["Date", "Member", "Room", "Plan", "Breakfast", "Lunch", "Dinner", "Remarks"],
+    ];
+    rows.forEach((r) => {
       csv.push([
         r.date,
         r.members?.name ?? "",
@@ -45,9 +58,13 @@ function ReportsPage() {
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Reports</h1>
-          <p className="text-sm text-muted-foreground">Recent attendance entries across all members</p>
+          <p className="text-sm text-muted-foreground">
+            Recent attendance entries across all members
+          </p>
         </div>
-        <Button onClick={exportAll} className="gap-2"><FileDown className="h-4 w-4" /> Export CSV</Button>
+        <Button onClick={exportAll} className="gap-2">
+          <FileDown className="h-4 w-4" /> Export CSV
+        </Button>
       </header>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <table className="w-full text-sm">
@@ -63,9 +80,11 @@ function ReportsPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r: any, i) => (
+            {rows.map((r, i) => (
               <tr key={i} className="border-t border-border">
-                <td className="px-4 py-2.5 font-medium">{new Date(r.date).toLocaleDateString("en-GB")}</td>
+                <td className="px-4 py-2.5 font-medium">
+                  {new Date(r.date).toLocaleDateString("en-GB")}
+                </td>
                 <td className="px-4 py-2.5">{r.members?.name}</td>
                 <td className="px-4 py-2.5 text-muted-foreground">{r.members?.room_number}</td>
                 <td className="px-4 py-2.5 capitalize">{r.breakfast_status.replace("_", " ")}</td>
@@ -75,7 +94,11 @@ function ReportsPage() {
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">No attendance records yet.</td></tr>
+              <tr>
+                <td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                  No attendance records yet.
+                </td>
+              </tr>
             )}
           </tbody>
         </table>

@@ -33,7 +33,9 @@ function SettingsPage() {
             {dark ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
             <div>
               <Label className="text-base">Dark mode</Label>
-              <p className="text-xs text-muted-foreground">Switch the entire app to a darker theme.</p>
+              <p className="text-xs text-muted-foreground">
+                Switch the entire app to a darker theme.
+              </p>
             </div>
           </div>
           <Switch checked={dark} onCheckedChange={toggle} />

@@ -8,22 +8,24 @@ var NAME = "Separator";
 var DEFAULT_ORIENTATION = "horizontal";
 var ORIENTATIONS = ["horizontal", "vertical"];
 var Separator = import_react.forwardRef((props, forwardedRef) => {
-	const { decorative, orientation: orientationProp = DEFAULT_ORIENTATION, ...domProps } = props;
-	const orientation = isValidOrientation(orientationProp) ? orientationProp : DEFAULT_ORIENTATION;
-	const semanticProps = decorative ? { role: "none" } : {
-		"aria-orientation": orientation === "vertical" ? orientation : void 0,
-		role: "separator"
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
-		"data-orientation": orientation,
-		...semanticProps,
-		...domProps,
-		ref: forwardedRef
-	});
+  const { decorative, orientation: orientationProp = DEFAULT_ORIENTATION, ...domProps } = props;
+  const orientation = isValidOrientation(orientationProp) ? orientationProp : DEFAULT_ORIENTATION;
+  const semanticProps = decorative
+    ? { role: "none" }
+    : {
+        "aria-orientation": orientation === "vertical" ? orientation : void 0,
+        role: "separator",
+      };
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.div, {
+    "data-orientation": orientation,
+    ...semanticProps,
+    ...domProps,
+    ref: forwardedRef,
+  });
 });
 Separator.displayName = NAME;
 function isValidOrientation(orientation) {
-	return ORIENTATIONS.includes(orientation);
+  return ORIENTATIONS.includes(orientation);
 }
 var Root = Separator;
 //#endregion

@@ -202,13 +202,21 @@ function MembersPage() {
   }, [viewMonth, monthAttendance]);
 
   const setMark = useMutation({
-    mutationFn: async (vars: { memberId: string; date: string; field: "breakfast_status" | "lunch_status" | "dinner_status"; value: Status }) => {
+    mutationFn: async (vars: {
+      memberId: string;
+      date: string;
+      field: "breakfast_status" | "lunch_status" | "dinner_status";
+      value: Status;
+    }) => {
       const payload: Database["public"]["Tables"]["attendance"]["Insert"] = {
         member_id: vars.memberId,
         date: vars.date,
         updated_at: new Date().toISOString(),
-        ...(vars.field === "breakfast_status" ? { breakfast_status: vars.value } : 
-           vars.field === "lunch_status" ? { lunch_status: vars.value } : { dinner_status: vars.value }),
+        ...(vars.field === "breakfast_status"
+          ? { breakfast_status: vars.value }
+          : vars.field === "lunch_status"
+            ? { lunch_status: vars.value }
+            : { dinner_status: vars.value }),
       };
       const { error } = await supabase
         .from("attendance")
@@ -228,12 +236,22 @@ function MembersPage() {
       const rows = members.map((m) => ({
         member_id: m.id,
         date: iso,
-        breakfast_status: (["breakfast", "breakfast_lunch", "breakfast_dinner", "all"].includes(m.meal_plan) ? "present" : "not_marked") as Status,
-        lunch_status: (["lunch", "both", "breakfast_lunch", "all"].includes(m.meal_plan) ? "present" : "not_marked") as Status,
-        dinner_status: (["dinner", "both", "breakfast_dinner", "all"].includes(m.meal_plan) ? "present" : "not_marked") as Status,
+        breakfast_status: (["breakfast", "breakfast_lunch", "breakfast_dinner", "all"].includes(
+          m.meal_plan,
+        )
+          ? "present"
+          : "not_marked") as Status,
+        lunch_status: (["lunch", "both", "breakfast_lunch", "all"].includes(m.meal_plan)
+          ? "present"
+          : "not_marked") as Status,
+        dinner_status: (["dinner", "both", "breakfast_dinner", "all"].includes(m.meal_plan)
+          ? "present"
+          : "not_marked") as Status,
         updated_at: new Date().toISOString(),
       }));
-      const { error } = await supabase.from("attendance").upsert(rows, { onConflict: "member_id,date" });
+      const { error } = await supabase
+        .from("attendance")
+        .upsert(rows, { onConflict: "member_id,date" });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -251,7 +269,9 @@ function MembersPage() {
 
   const exportCSV = () => {
     if (!selected) return;
-    const rows: (string | number)[][] = [["Date", "Day", "Breakfast", "Lunch", "Dinner", "Remarks"]];
+    const rows: (string | number)[][] = [
+      ["Date", "Day", "Breakfast", "Lunch", "Dinner", "Remarks"],
+    ];
     monthRows.forEach((r) => {
       rows.push([
         r.date.toLocaleDateString("en-GB"),
@@ -278,7 +298,11 @@ function MembersPage() {
             <PopoverTrigger asChild>
               <Button variant="outline" className="gap-2">
                 <CalendarDays className="h-4 w-4" />
-                {today.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                {today.toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
                 <ChevR className="h-3.5 w-3.5 opacity-60" />
               </Button>
             </PopoverTrigger>
@@ -287,16 +311,31 @@ function MembersPage() {
             </PopoverContent>
           </Popover>
 
-          <Tabs value={viewMeal} onValueChange={(v) => setViewMeal(v as "breakfast" | "lunch" | "dinner")}>
+          <Tabs
+            value={viewMeal}
+            onValueChange={(v) => setViewMeal(v as "breakfast" | "lunch" | "dinner")}
+          >
             <TabsList className="bg-muted">
-              <TabsTrigger value="breakfast" className="gap-1.5 data-[state=active]:text-[oklch(var(--breakfast))]">
-                <Coffee className="h-4 w-4" />Breakfast
+              <TabsTrigger
+                value="breakfast"
+                className="gap-1.5 data-[state=active]:text-[oklch(var(--breakfast))]"
+              >
+                <Coffee className="h-4 w-4" />
+                Breakfast
               </TabsTrigger>
-              <TabsTrigger value="lunch" className="gap-1.5 data-[state=active]:text-[oklch(var(--lunch))]">
-                <Soup className="h-4 w-4" />Lunch
+              <TabsTrigger
+                value="lunch"
+                className="gap-1.5 data-[state=active]:text-[oklch(var(--lunch))]"
+              >
+                <Soup className="h-4 w-4" />
+                Lunch
               </TabsTrigger>
-              <TabsTrigger value="dinner" className="gap-1.5 data-[state=active]:text-[oklch(var(--dinner))]">
-                <Sandwich className="h-4 w-4" />Dinner
+              <TabsTrigger
+                value="dinner"
+                className="gap-1.5 data-[state=active]:text-[oklch(var(--dinner))]"
+              >
+                <Sandwich className="h-4 w-4" />
+                Dinner
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -308,7 +347,9 @@ function MembersPage() {
           >
             <CheckCheck className="h-4 w-4" /> Mark All Present
           </Button>
-          <Button variant="outline" size="icon"><MoreVertical className="h-4 w-4" /></Button>
+          <Button variant="outline" size="icon">
+            <MoreVertical className="h-4 w-4" />
+          </Button>
         </div>
       </header>
 
@@ -325,8 +366,13 @@ function MembersPage() {
                 className="h-10 pl-9"
               />
             </div>
-            <Button variant="outline" size="icon"><Filter className="h-4 w-4" /></Button>
-            <Button onClick={() => setAddOpen(true)} className="gap-1.5"><Plus className="h-4 w-4" />Add</Button>
+            <Button variant="outline" size="icon">
+              <Filter className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => setAddOpen(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" />
+              Add
+            </Button>
           </div>
 
           <div className="mt-3 text-xs font-medium text-muted-foreground">
@@ -343,9 +389,7 @@ function MembersPage() {
                       onClick={() => setSelectedId(m.id)}
                       className={cn(
                         "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent p-3 text-left transition-all",
-                        active
-                          ? "border-primary/40 bg-accent shadow-sm"
-                          : "hover:bg-muted/60",
+                        active ? "border-primary/40 bg-accent shadow-sm" : "hover:bg-muted/60",
                       )}
                     >
                       <Avatar className="h-10 w-10 shrink-0">
@@ -359,13 +403,20 @@ function MembersPage() {
                           {m.mobile} <span className="mx-1.5 opacity-50">•</span> {m.room_number}
                         </div>
                       </div>
-                      <ChevronRight className={cn("h-4 w-4 shrink-0 transition-colors", active ? "text-primary" : "text-muted-foreground/40")} />
+                      <ChevronRight
+                        className={cn(
+                          "h-4 w-4 shrink-0 transition-colors",
+                          active ? "text-primary" : "text-muted-foreground/40",
+                        )}
+                      />
                     </button>
                   </li>
                 );
               })}
               {filtered.length === 0 && (
-                <li className="px-2 py-8 text-center text-sm text-muted-foreground">No members found.</li>
+                <li className="px-2 py-8 text-center text-sm text-muted-foreground">
+                  No members found.
+                </li>
               )}
             </ul>
           </ScrollArea>
@@ -387,11 +438,19 @@ function MembersPage() {
                   <div className="min-w-0">
                     <div className="truncate text-xl font-bold">{selected.name}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" />{selected.mobile}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone className="h-3.5 w-3.5" />
+                        {selected.mobile}
+                      </span>
                       <span>Room No. {selected.room_number}</span>
                     </div>
                     <div className="mt-0.5 text-xs text-muted-foreground">
-                      Member Since: {new Date(selected.join_date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                      Member Since:{" "}
+                      {new Date(selected.join_date).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
                       <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
                         <Utensils className="h-3 w-3" /> {selected.meal_plan}
                       </span>
@@ -399,25 +458,66 @@ function MembersPage() {
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                  <StatCard label="Breakfast" value={stats.breakfastDays} accent="text-[oklch(var(--breakfast))]" bg="bg-yellow-50" />
-                  <StatCard label="Lunch" value={stats.lunchDays} accent="text-[oklch(var(--lunch))]" bg="bg-orange-50" />
-                  <StatCard label="Dinner" value={stats.dinnerDays} accent="text-[oklch(var(--dinner))]" bg="bg-blue-50" />
-                  <StatCard label="Total Meals" value={stats.total} accent="text-emerald-700" bg="bg-emerald-50" />
-                  <StatCard label="Attendance" value={`${stats.pct}%`} accent="text-amber-700" bg="bg-amber-50" />
+                  <StatCard
+                    label="Breakfast"
+                    value={stats.breakfastDays}
+                    accent="text-[oklch(var(--breakfast))]"
+                    bg="bg-yellow-50"
+                  />
+                  <StatCard
+                    label="Lunch"
+                    value={stats.lunchDays}
+                    accent="text-[oklch(var(--lunch))]"
+                    bg="bg-orange-50"
+                  />
+                  <StatCard
+                    label="Dinner"
+                    value={stats.dinnerDays}
+                    accent="text-[oklch(var(--dinner))]"
+                    bg="bg-blue-50"
+                  />
+                  <StatCard
+                    label="Total Meals"
+                    value={stats.total}
+                    accent="text-emerald-700"
+                    bg="bg-emerald-50"
+                  />
+                  <StatCard
+                    label="Attendance"
+                    value={`${stats.pct}%`}
+                    accent="text-amber-700"
+                    bg="bg-amber-50"
+                  />
                 </div>
               </div>
 
               {/* Month nav */}
               <div className="flex items-center justify-between border-b border-border px-5 py-3">
-                <Button variant="ghost" size="icon" onClick={() => {
-                  const d = new Date(viewMonth); d.setMonth(d.getMonth() - 1); setViewMonth(d);
-                }}><ChevronLeft className="h-4 w-4" /></Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    const d = new Date(viewMonth);
+                    d.setMonth(d.getMonth() - 1);
+                    setViewMonth(d);
+                  }}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
                 <div className="text-sm font-semibold">
                   {viewMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => {
-                  const d = new Date(viewMonth); d.setMonth(d.getMonth() + 1); setViewMonth(d);
-                }}><ChevronRight className="h-4 w-4" /></Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    const d = new Date(viewMonth);
+                    d.setMonth(d.getMonth() + 1);
+                    setViewMonth(d);
+                  }}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
 
               {/* Notebook table */}
@@ -426,44 +526,99 @@ function MembersPage() {
                   <div className="notebook-paper pl-4 pr-4 pb-6">
                     <div className="sticky top-0 z-10 grid grid-cols-[120px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] border-b border-border bg-card/95 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground backdrop-blur">
                       <div>Date</div>
-                      <div className="inline-flex items-center gap-1.5 text-[oklch(var(--breakfast))]"><Coffee className="h-3.5 w-3.5" />Breakfast</div>
-                      <div className="inline-flex items-center gap-1.5 text-[oklch(var(--lunch))]"><Soup className="h-3.5 w-3.5" />Lunch</div>
-                      <div className="inline-flex items-center gap-1.5 text-[oklch(var(--dinner))]"><Sandwich className="h-3.5 w-3.5" />Dinner</div>
+                      <div className="inline-flex items-center gap-1.5 text-[oklch(var(--breakfast))]">
+                        <Coffee className="h-3.5 w-3.5" />
+                        Breakfast
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 text-[oklch(var(--lunch))]">
+                        <Soup className="h-3.5 w-3.5" />
+                        Lunch
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 text-[oklch(var(--dinner))]">
+                        <Sandwich className="h-3.5 w-3.5" />
+                        Dinner
+                      </div>
                       <div>Remarks</div>
                     </div>
                     {monthRows.map((row) => {
                       const isSun = row.date.getDay() === 0;
-                      const breakfastEnabled = ["breakfast", "breakfast_lunch", "breakfast_dinner", "all"].includes(selected.meal_plan);
-                      const lunchEnabled = ["lunch", "both", "breakfast_lunch", "all"].includes(selected.meal_plan);
-                      const dinnerEnabled = ["dinner", "both", "breakfast_dinner", "all"].includes(selected.meal_plan);
+                      const breakfastEnabled = [
+                        "breakfast",
+                        "breakfast_lunch",
+                        "breakfast_dinner",
+                        "all",
+                      ].includes(selected.meal_plan);
+                      const lunchEnabled = ["lunch", "both", "breakfast_lunch", "all"].includes(
+                        selected.meal_plan,
+                      );
+                      const dinnerEnabled = ["dinner", "both", "breakfast_dinner", "all"].includes(
+                        selected.meal_plan,
+                      );
                       return (
                         <div
                           key={row.iso}
                           className="grid grid-cols-[120px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] items-center border-b border-[oklch(var(--notebook-line))] py-2 text-sm"
                         >
                           <div className={cn("font-medium", isSun && "text-muted-foreground")}>
-                            {row.date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}, {row.date.toLocaleDateString("en-US", { weekday: "short" })}
+                            {row.date.toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                            })}
+                            , {row.date.toLocaleDateString("en-US", { weekday: "short" })}
                           </div>
                           <StatusCell
-                            status={breakfastEnabled ? (row.record?.breakfast_status ?? "not_marked") : "not_marked"}
+                            status={
+                              breakfastEnabled
+                                ? (row.record?.breakfast_status ?? "not_marked")
+                                : "not_marked"
+                            }
                             disabled={!breakfastEnabled}
-                            onChange={(v) => setMark.mutate({ memberId: selected.id, date: row.iso, field: "breakfast_status", value: v })}
+                            onChange={(v) =>
+                              setMark.mutate({
+                                memberId: selected.id,
+                                date: row.iso,
+                                field: "breakfast_status",
+                                value: v,
+                              })
+                            }
                             weeklyOff={isSun && !breakfastEnabled}
                           />
                           <StatusCell
-                            status={lunchEnabled ? (row.record?.lunch_status ?? "not_marked") : "not_marked"}
+                            status={
+                              lunchEnabled
+                                ? (row.record?.lunch_status ?? "not_marked")
+                                : "not_marked"
+                            }
                             disabled={!lunchEnabled}
-                            onChange={(v) => setMark.mutate({ memberId: selected.id, date: row.iso, field: "lunch_status", value: v })}
+                            onChange={(v) =>
+                              setMark.mutate({
+                                memberId: selected.id,
+                                date: row.iso,
+                                field: "lunch_status",
+                                value: v,
+                              })
+                            }
                             weeklyOff={isSun && !lunchEnabled}
                           />
                           <StatusCell
-                            status={dinnerEnabled ? (row.record?.dinner_status ?? "not_marked") : "not_marked"}
+                            status={
+                              dinnerEnabled
+                                ? (row.record?.dinner_status ?? "not_marked")
+                                : "not_marked"
+                            }
                             disabled={!dinnerEnabled}
-                            onChange={(v) => setMark.mutate({ memberId: selected.id, date: row.iso, field: "dinner_status", value: v })}
+                            onChange={(v) =>
+                              setMark.mutate({
+                                memberId: selected.id,
+                                date: row.iso,
+                                field: "dinner_status",
+                                value: v,
+                              })
+                            }
                             weeklyOff={isSun && !dinnerEnabled}
                           />
                           <div className="truncate text-xs text-muted-foreground">
-                            {isSun && !row.record ? "Weekly Off" : row.record?.remarks ?? "—"}
+                            {isSun && !row.record ? "Weekly Off" : (row.record?.remarks ?? "—")}
                           </div>
                         </div>
                       );
@@ -493,12 +648,18 @@ function MembersPage() {
               </div>
             </>
           ) : (
-            <div className="grid flex-1 place-items-center text-sm text-muted-foreground">Select a member</div>
+            <div className="grid flex-1 place-items-center text-sm text-muted-foreground">
+              Select a member
+            </div>
           )}
         </section>
       </div>
 
-      <AddMemberDialog open={addOpen} onOpenChange={setAddOpen} onCreated={() => qc.invalidateQueries({ queryKey: ["members"] })} />
+      <AddMemberDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        onCreated={() => qc.invalidateQueries({ queryKey: ["members"] })}
+      />
       <MonthlySummaryDialog
         open={summaryOpen}
         onOpenChange={setSummaryOpen}
@@ -510,11 +671,23 @@ function MembersPage() {
   );
 }
 
-function StatCard({ label, value, accent, bg }: { label: string; value: string | number; accent: string; bg: string }) {
+function StatCard({
+  label,
+  value,
+  accent,
+  bg,
+}: {
+  label: string;
+  value: string | number;
+  accent: string;
+  bg: string;
+}) {
   return (
     <div className={cn("rounded-xl border border-border px-3 py-2 text-center", bg)}>
       <div className={cn("text-2xl font-bold leading-tight", accent)}>{value}</div>
-      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        {label}
+      </div>
     </div>
   );
 }
@@ -542,7 +715,8 @@ function StatusCell({
   if (disabled) {
     return <div className="text-xs text-muted-foreground">{weeklyOff ? "—" : "N/A"}</div>;
   }
-  const next: Status = status === "not_marked" ? "present" : status === "present" ? "absent" : "not_marked";
+  const next: Status =
+    status === "not_marked" ? "present" : status === "present" ? "absent" : "not_marked";
   return (
     <button
       onClick={() => onChange(next)}
@@ -550,18 +724,47 @@ function StatusCell({
         "inline-flex w-fit items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-all",
         status === "present" && "border-success/30 bg-success/10 text-success",
         status === "absent" && "border-destructive/30 bg-destructive/10 text-destructive",
-        status === "not_marked" && "border-dashed border-muted-foreground/30 bg-transparent text-muted-foreground hover:bg-muted",
+        status === "not_marked" &&
+          "border-dashed border-muted-foreground/30 bg-transparent text-muted-foreground hover:bg-muted",
       )}
     >
-      {status === "present" && <><Check className="h-3.5 w-3.5" />Present</>}
-      {status === "absent" && <><X className="h-3.5 w-3.5" />Absent</>}
-      {status === "not_marked" && <><Minus className="h-3.5 w-3.5" />Mark</>}
+      {status === "present" && (
+        <>
+          <Check className="h-3.5 w-3.5" />
+          Present
+        </>
+      )}
+      {status === "absent" && (
+        <>
+          <X className="h-3.5 w-3.5" />
+          Absent
+        </>
+      )}
+      {status === "not_marked" && (
+        <>
+          <Minus className="h-3.5 w-3.5" />
+          Mark
+        </>
+      )}
     </button>
   );
 }
 
-function AddMemberDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; onCreated: () => void }) {
-  const [form, setForm] = useState({ name: "", mobile: "", room_number: "", meal_plan: "both" as MealPlan });
+function AddMemberDialog({
+  open,
+  onOpenChange,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  onCreated: () => void;
+}) {
+  const [form, setForm] = useState({
+    name: "",
+    mobile: "",
+    room_number: "",
+    meal_plan: "both" as MealPlan,
+  });
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -587,17 +790,39 @@ function AddMemberDialog({ open, onOpenChange, onCreated }: { open: boolean; onO
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader><DialogTitle>Add Member</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>Add Member</DialogTitle>
+        </DialogHeader>
         <div className="grid gap-4 py-2">
-          <div className="grid gap-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+          <div className="grid gap-2">
+            <Label>Name</Label>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-2"><Label>Mobile</Label><Input value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></div>
-            <div className="grid gap-2"><Label>Room No.</Label><Input value={form.room_number} onChange={(e) => setForm({ ...form, room_number: e.target.value })} /></div>
+            <div className="grid gap-2">
+              <Label>Mobile</Label>
+              <Input
+                value={form.mobile}
+                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Room No.</Label>
+              <Input
+                value={form.room_number}
+                onChange={(e) => setForm({ ...form, room_number: e.target.value })}
+              />
+            </div>
           </div>
           <div className="grid gap-2">
             <Label>Meal Plan</Label>
-            <Select value={form.meal_plan} onValueChange={(v) => setForm({ ...form, meal_plan: v as MealPlan })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+            <Select
+              value={form.meal_plan}
+              onValueChange={(v) => setForm({ ...form, meal_plan: v as MealPlan })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="breakfast">Breakfast only</SelectItem>
                 <SelectItem value="lunch">Lunch only</SelectItem>
@@ -611,8 +836,12 @@ function AddMemberDialog({ open, onOpenChange, onCreated }: { open: boolean; onO
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={save} disabled={saving}>{saving ? "Saving..." : "Add Member"}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={save} disabled={saving}>
+            {saving ? "Saving..." : "Add Member"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -630,7 +859,13 @@ function MonthlySummaryDialog({
   onOpenChange: (v: boolean) => void;
   member: Member | null;
   rows: { date: Date; iso: string; record?: Attendance }[];
-  stats: { breakfastDays: number; lunchDays: number; dinnerDays: number; total: number; pct: number };
+  stats: {
+    breakfastDays: number;
+    lunchDays: number;
+    dinnerDays: number;
+    total: number;
+    pct: number;
+  };
 }) {
   if (!member) return null;
   const breakfastPresent = rows.filter((r) => r.record?.breakfast_status === "present").length;
@@ -642,10 +877,14 @@ function MonthlySummaryDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
-        <DialogHeader><DialogTitle>{member.name} — Monthly Summary</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{member.name} — Monthly Summary</DialogTitle>
+        </DialogHeader>
         <div className="grid grid-cols-3 gap-3 py-2 text-sm">
           <div className="rounded-lg border border-border p-3">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Breakfast (this month)</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">
+              Breakfast (this month)
+            </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-bold text-success">{breakfastPresent}</span>
               <span className="text-xs text-muted-foreground">present</span>
@@ -653,7 +892,9 @@ function MonthlySummaryDialog({
             <div className="text-xs text-destructive">{breakfastAbsent} absent</div>
           </div>
           <div className="rounded-lg border border-border p-3">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Lunch (this month)</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">
+              Lunch (this month)
+            </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-bold text-success">{lunchPresent}</span>
               <span className="text-xs text-muted-foreground">present</span>
@@ -661,7 +902,9 @@ function MonthlySummaryDialog({
             <div className="text-xs text-destructive">{lunchAbsent} absent</div>
           </div>
           <div className="rounded-lg border border-border p-3">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Dinner (this month)</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">
+              Dinner (this month)
+            </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-bold text-success">{dinnerPresent}</span>
               <span className="text-xs text-muted-foreground">present</span>

@@ -9,25 +9,46 @@ export const Route = createFileRoute("/meal-summary")({
 });
 
 function MealSummary() {
-  const monthStart = (() => { const d = new Date(); d.setDate(1); return formatDateISO(d); })();
-  const monthEnd = (() => { const d = new Date(); d.setMonth(d.getMonth() + 1); d.setDate(0); return formatDateISO(d); })();
+  const monthStart = (() => {
+    const d = new Date();
+    d.setDate(1);
+    return formatDateISO(d);
+  })();
+  const monthEnd = (() => {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    d.setDate(0);
+    return formatDateISO(d);
+  })();
 
   const { data: rows = [] } = useQuery({
     queryKey: ["meal-summary", monthStart],
     queryFn: async () => {
       const { data } = await supabase
         .from("attendance")
-        .select("breakfast_status, lunch_status, dinner_status, member_id, members(name, room_number, meal_plan)")
+        .select(
+          "breakfast_status, lunch_status, dinner_status, member_id, members(name, room_number, meal_plan)",
+        )
         .gte("date", monthStart)
         .lte("date", monthEnd);
       return data ?? [];
     },
   });
 
-  const map = new Map<string, { name: string; room: string; plan: string; breakfast: number; lunch: number; dinner: number }>();
+  const map = new Map<
+    string,
+    { name: string; room: string; plan: string; breakfast: number; lunch: number; dinner: number }
+  >();
   rows.forEach((r: any) => {
     const k = r.member_id;
-    const cur = map.get(k) ?? { name: r.members?.name ?? "", room: r.members?.room_number ?? "", plan: r.members?.meal_plan ?? "", breakfast: 0, lunch: 0, dinner: 0 };
+    const cur = map.get(k) ?? {
+      name: r.members?.name ?? "",
+      room: r.members?.room_number ?? "",
+      plan: r.members?.meal_plan ?? "",
+      breakfast: 0,
+      lunch: 0,
+      dinner: 0,
+    };
     if (r.breakfast_status === "present") cur.breakfast++;
     if (r.lunch_status === "present") cur.lunch++;
     if (r.dinner_status === "present") cur.dinner++;
@@ -59,13 +80,27 @@ function MealSummary() {
                 <td className="px-4 py-2.5 font-medium">{m.name}</td>
                 <td className="px-4 py-2.5 text-muted-foreground">{m.room}</td>
                 <td className="px-4 py-2.5 capitalize">{m.plan.replace("_", " ")}</td>
-                <td className="px-4 py-2.5 text-right text-[oklch(var(--breakfast))] font-semibold">{m.breakfast}</td>
-                <td className="px-4 py-2.5 text-right text-[oklch(var(--lunch))] font-semibold">{m.lunch}</td>
-                <td className="px-4 py-2.5 text-right text-[oklch(var(--dinner))] font-semibold">{m.dinner}</td>
-                <td className="px-4 py-2.5 text-right font-bold">{m.breakfast + m.lunch + m.dinner}</td>
+                <td className="px-4 py-2.5 text-right text-[oklch(var(--breakfast))] font-semibold">
+                  {m.breakfast}
+                </td>
+                <td className="px-4 py-2.5 text-right text-[oklch(var(--lunch))] font-semibold">
+                  {m.lunch}
+                </td>
+                <td className="px-4 py-2.5 text-right text-[oklch(var(--dinner))] font-semibold">
+                  {m.dinner}
+                </td>
+                <td className="px-4 py-2.5 text-right font-bold">
+                  {m.breakfast + m.lunch + m.dinner}
+                </td>
               </tr>
             ))}
-            {map.size === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">No data this month yet.</td></tr>}
+            {map.size === 0 && (
+              <tr>
+                <td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                  No data this month yet.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
