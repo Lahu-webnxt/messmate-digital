@@ -11,10 +11,16 @@ node_modules
 dist
 dist-ssr
 .output
+.output/**
 .vinxi
 .tanstack/**
 .nitro
+.nitro/**
 *.local
+
+# Vercel build output (built on Vercel servers, not locally)
+.vercel/output
+.vercel/output/**
 
 # Wrangler / Cloudflare
 .wrangler/
