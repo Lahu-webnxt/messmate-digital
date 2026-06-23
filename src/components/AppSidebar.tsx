@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Calculator,
   FileText,
+  PackageOpen,
 } from "lucide-react";
 import { useState } from "react";
 import { CalculatorDialog } from "@/components/CalculatorDialog";
@@ -31,6 +32,7 @@ const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Members", url: "/members", icon: Users },
   { title: "Attendance", url: "/attendance", icon: ClipboardCheck },
+  { title: "Inventory", url: "/inventory", icon: PackageOpen },
   { title: "Reports", url: "/reports", icon: FileBarChart },
   { title: "Meal Summary", url: "/meal-summary", icon: Utensils },
   { title: "Billing", url: "/billing", icon: FileText },

@@ -13,6 +13,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as MealSummaryRouteImport } from './routes/meal-summary'
+import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BillingRouteImport } from './routes/billing'
 import { Route as BackupRouteImport } from './routes/backup'
@@ -37,6 +38,11 @@ const MembersRoute = MembersRouteImport.update({
 const MealSummaryRoute = MealSummaryRouteImport.update({
   id: '/meal-summary',
   path: '/meal-summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventoryRoute = InventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/backup': typeof BackupRoute
   '/billing': typeof BillingRoute
   '/dashboard': typeof DashboardRoute
+  '/inventory': typeof InventoryRoute
   '/meal-summary': typeof MealSummaryRoute
   '/members': typeof MembersRoute
   '/reports': typeof ReportsRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/backup': typeof BackupRoute
   '/billing': typeof BillingRoute
   '/dashboard': typeof DashboardRoute
+  '/inventory': typeof InventoryRoute
   '/meal-summary': typeof MealSummaryRoute
   '/members': typeof MembersRoute
   '/reports': typeof ReportsRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/backup': typeof BackupRoute
   '/billing': typeof BillingRoute
   '/dashboard': typeof DashboardRoute
+  '/inventory': typeof InventoryRoute
   '/meal-summary': typeof MealSummaryRoute
   '/members': typeof MembersRoute
   '/reports': typeof ReportsRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/backup'
     | '/billing'
     | '/dashboard'
+    | '/inventory'
     | '/meal-summary'
     | '/members'
     | '/reports'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/backup'
     | '/billing'
     | '/dashboard'
+    | '/inventory'
     | '/meal-summary'
     | '/members'
     | '/reports'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/backup'
     | '/billing'
     | '/dashboard'
+    | '/inventory'
     | '/meal-summary'
     | '/members'
     | '/reports'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   BackupRoute: typeof BackupRoute
   BillingRoute: typeof BillingRoute
   DashboardRoute: typeof DashboardRoute
+  InventoryRoute: typeof InventoryRoute
   MealSummaryRoute: typeof MealSummaryRoute
   MembersRoute: typeof MembersRoute
   ReportsRoute: typeof ReportsRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/meal-summary'
       fullPath: '/meal-summary'
       preLoaderRoute: typeof MealSummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventory': {
+      id: '/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof InventoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   BackupRoute: BackupRoute,
   BillingRoute: BillingRoute,
   DashboardRoute: DashboardRoute,
+  InventoryRoute: InventoryRoute,
   MealSummaryRoute: MealSummaryRoute,
   MembersRoute: MembersRoute,
   ReportsRoute: ReportsRoute,
