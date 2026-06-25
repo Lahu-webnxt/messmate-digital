@@ -62,6 +62,7 @@ export type Database = {
           mobile: string;
           name: string;
           room_number: string;
+          aadhar_number: string | null;
         };
         Insert: {
           created_at?: string;
@@ -72,6 +73,7 @@ export type Database = {
           mobile: string;
           name: string;
           room_number: string;
+          aadhar_number?: string | null;
         };
         Update: {
           created_at?: string;
@@ -82,6 +84,7 @@ export type Database = {
           mobile?: string;
           name?: string;
           room_number?: string;
+          aadhar_number?: string | null;
         };
         Relationships: [];
       };

@@ -659,6 +659,7 @@ function MembersPage() {
         open={addOpen}
         onOpenChange={setAddOpen}
         onCreated={() => qc.invalidateQueries({ queryKey: ["members"] })}
+        members={members}
       />
       <MonthlySummaryDialog
         open={summaryOpen}
@@ -725,7 +726,7 @@ function StatusCell({
         status === "present" && "border-success/30 bg-success/10 text-success",
         status === "absent" && "border-destructive/30 bg-destructive/10 text-destructive",
         status === "not_marked" &&
-          "border-dashed border-muted-foreground/30 bg-transparent text-muted-foreground hover:bg-muted",
+        "border-dashed border-muted-foreground/30 bg-transparent text-muted-foreground hover:bg-muted",
       )}
     >
       {status === "present" && (
@@ -750,39 +751,86 @@ function StatusCell({
   );
 }
 
+const ALL_ROOMS = [
+  "A-101", "A-102", "A-103", "A-104", "A-105", "A-106", "A-107", "A-108", "A-109", "A-110", "A-111", "A-112",
+  "B-101", "B-102", "B-103", "B-104", "B-105", "B-106", "B-107", "B-108", "B-109", "B-110", "B-111", "B-112"
+];
+
 function AddMemberDialog({
   open,
   onOpenChange,
   onCreated,
+  members,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onCreated: () => void;
+  members: Member[];
 }) {
   const [form, setForm] = useState({
     name: "",
     mobile: "",
     room_number: "",
-    meal_plan: "both" as MealPlan,
+    meal_plan: "" as unknown as MealPlan,
+    aadhar_number: "",
+  });
+  const [errors, setErrors] = useState({
+    name: "",
+    mobile: "",
+    room_number: "",
+    meal_plan: "",
+    aadhar_number: "",
   });
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (!open) {
+      setForm({ name: "", mobile: "", room_number: "", meal_plan: "" as unknown as MealPlan, aadhar_number: "" });
+      setErrors({ name: "", mobile: "", room_number: "", meal_plan: "", aadhar_number: "" });
+    }
+  }, [open]);
+
+  // Compute available rooms (filter out occupied rooms)
+  const availableRooms = useMemo(() => {
+    const occupied = members.map((m) => m.room_number);
+    return ALL_ROOMS.filter((r) => !occupied.includes(r));
+  }, [members]);
+
   const save = async () => {
-    if (!form.name || !form.mobile || !form.room_number) {
-      toast.error("All fields required");
+    const newErrors = {
+      name: !form.name.trim() ? "Name is required" : "",
+      mobile: !form.mobile.trim()
+        ? "Mobile number is required"
+        : !/^\d{10}$/.test(form.mobile.trim())
+          ? "Mobile number must be exactly 10 digits"
+          : "",
+      room_number: !form.room_number.trim() ? "Room number is required" : "",
+      meal_plan: !form.meal_plan ? "Meal plan is required" : "",
+      aadhar_number: !form.aadhar_number.trim()
+        ? "Aadhar card number is required"
+        : !/^\d{12}$/.test(form.aadhar_number.trim())
+          ? "Aadhar card number must be exactly 12 digits"
+          : "",
+    };
+
+    setErrors(newErrors);
+
+    if (newErrors.name || newErrors.mobile || newErrors.room_number || newErrors.meal_plan || newErrors.aadhar_number) {
+      toast.error("Please fill in all required fields correctly");
       return;
     }
+
     setSaving(true);
     const { error } = await supabase.from("members").insert({
-      name: form.name,
-      mobile: form.mobile,
-      room_number: form.room_number,
+      name: form.name.trim(),
+      mobile: form.mobile.trim(),
+      room_number: form.room_number.trim(),
       meal_plan: form.meal_plan,
+      aadhar_number: form.aadhar_number.trim() || null,
     });
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Member added");
-    setForm({ name: "", mobile: "", room_number: "", meal_plan: "both" });
     onCreated();
     onOpenChange(false);
   };
@@ -795,33 +843,81 @@ function AddMemberDialog({
         </DialogHeader>
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
-            <Label>Name</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Label className={cn(errors.name && "text-destructive")}>Name</Label>
+            <Input
+              value={form.name}
+              onChange={(e) => {
+                const val = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                setForm({ ...form, name: val });
+                if (errors.name) setErrors({ ...errors, name: "" });
+              }}
+              className={cn(errors.name && "border-destructive focus-visible:ring-destructive")}
+            />
+            {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-2">
-              <Label>Mobile</Label>
+              <Label className={cn(errors.mobile && "text-destructive")}>Mobile</Label>
               <Input
                 value={form.mobile}
-                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                maxLength={10}
+                onChange={(e) => {
+                  const val = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  setForm({ ...form, mobile: val });
+                  if (errors.mobile) setErrors({ ...errors, mobile: "" });
+                }}
+                className={cn(errors.mobile && "border-destructive focus-visible:ring-destructive")}
               />
+              {errors.mobile && <p className="text-xs text-destructive">{errors.mobile}</p>}
             </div>
             <div className="grid gap-2">
-              <Label>Room No.</Label>
-              <Input
+              <Label className={cn(errors.room_number && "text-destructive")}>Room No.</Label>
+              <Select
                 value={form.room_number}
-                onChange={(e) => setForm({ ...form, room_number: e.target.value })}
-              />
+                onValueChange={(v) => {
+                  setForm({ ...form, room_number: v });
+                  if (errors.room_number) setErrors({ ...errors, room_number: "" });
+                }}
+              >
+                <SelectTrigger className={cn(errors.room_number && "border-destructive focus:ring-destructive")}>
+                  <SelectValue placeholder="Select room" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableRooms.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {r}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.room_number && <p className="text-xs text-destructive">{errors.room_number}</p>}
             </div>
           </div>
           <div className="grid gap-2">
-            <Label>Meal Plan</Label>
+            <Label className={cn(errors.aadhar_number && "text-destructive")}>Aadhar Card Number</Label>
+            <Input
+              value={form.aadhar_number}
+              maxLength={12}
+              onChange={(e) => {
+                const val = e.target.value.replace(/\D/g, "").slice(0, 12);
+                setForm({ ...form, aadhar_number: val });
+                if (errors.aadhar_number) setErrors({ ...errors, aadhar_number: "" });
+              }}
+              className={cn(errors.aadhar_number && "border-destructive focus-visible:ring-destructive")}
+            />
+            {errors.aadhar_number && <p className="text-xs text-destructive">{errors.aadhar_number}</p>}
+          </div>
+          <div className="grid gap-2">
+            <Label className={cn(errors.meal_plan && "text-destructive")}>Meal Plan</Label>
             <Select
-              value={form.meal_plan}
-              onValueChange={(v) => setForm({ ...form, meal_plan: v as MealPlan })}
+              value={form.meal_plan || ""}
+              onValueChange={(v) => {
+                setForm({ ...form, meal_plan: v as MealPlan });
+                if (errors.meal_plan) setErrors({ ...errors, meal_plan: "" });
+              }}
             >
-              <SelectTrigger>
-                <SelectValue />
+              <SelectTrigger className={cn(errors.meal_plan && "border-destructive focus:ring-destructive")}>
+                <SelectValue placeholder="Select meal plan" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="breakfast">Breakfast only</SelectItem>
@@ -833,6 +929,7 @@ function AddMemberDialog({
                 <SelectItem value="all">All (Breakfast, Lunch & Dinner)</SelectItem>
               </SelectContent>
             </Select>
+            {errors.meal_plan && <p className="text-xs text-destructive">{errors.meal_plan}</p>}
           </div>
         </div>
         <DialogFooter>
